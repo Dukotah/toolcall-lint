@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ToolCallLint — LLM Tool-Call Response Validator &amp; Debugger</title>
+    <meta
+      name="description"
+      content="Paste an LLM tool schema and a tool-call response to see whether it validates, which fields are wrong or missing, and what a corrected response looks like. Works with Claude, OpenAI, and Gemini formats. Runs entirely in your browser."
+    />
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
+  <body>
+    <header class="wrap site-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">{ }</span>
+        <div>
+          <h1>ToolCallLint</h1>
+          <p class="tagline">
+            Validate an LLM's tool-call response against your tool schema — Claude, OpenAI &amp; Gemini.
+          </p>
+        </div>
+      </div>
+      <a class="ghlink" href="https://github.com/Dukotah/toolcall-lint" rel="noopener">Source</a>
+    </header>
+
+    <main class="wrap">
+      <section class="examples-bar" aria-label="Built-in examples">
+        <span class="examples-label">Try an example:</span>
+        <div id="examples" class="chips"></div>
+      </section>
+
+      <section class="panes">
+        <div class="pane">
+          <div class="pane-head">
+            <label for="schema">Tool schema</label>
+            <select id="schemaFormat" class="fmt" aria-label="Tool schema format">
+              <option value="auto">auto-detect</option>
+              <option value="claude">Claude (input_schema)</option>
+              <option value="openai">OpenAI (function.parameters)</option>
+              <option value="gemini">Gemini (functionDeclaration)</option>
+              <option value="raw">Raw JSON Schema</option>
+            </select>
+          </div>
+          <textarea
+            id="schema"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            placeholder='{ "name": "get_weather", "input_schema": { "type": "object", "properties": { ... }, "required": [ ... ] } }'
+            aria-label="Tool schema JSON"
+          ></textarea>
+        </div>
+
+        <div class="pane">
+          <div class="pane-head">
+            <label for="response">Model response</label>
+            <select id="responseFormat" class="fmt" aria-label="Model response format">
+              <option value="auto">auto-detect</option>
+              <option value="claude">Claude (tool_use)</option>
+              <option value="openai">OpenAI (tool_calls)</option>
+              <option value="gemini">Gemini (functionCall)</option>
+            </select>
+          </div>
+          <textarea
+            id="response"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            placeholder='Full API response body OR just the tool-call fragment — it is auto-detected and extracted.'
+            aria-label="Model response JSON"
+          ></textarea>
+        </div>
+      </section>
+
+      <section class="actions">
+        <button id="run" type="button" class="btn btn-primary">Validate</button>
+        <button id="clear" type="button" class="btn">Clear</button>
+        <span class="hint-kbd">or press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd></span>
+      </section>
+
+      <section class="results" aria-live="polite">
+        <div id="banner" class="banner banner-idle"></div>
+        <div id="detected" class="detected" hidden></div>
+        <div id="warnings" class="notes" hidden></div>
+        <div id="hints" class="notes" hidden></div>
+
+        <div id="tableWrap" class="card" hidden>
+          <h3>Per-field findings</h3>
+          <div class="table-scroll">
+            <table id="table" class="findings"></table>
+          </div>
+        </div>
+
+        <div id="correctedWrap" class="card" hidden>
+          <div class="card-head">
+            <h3>Auto-corrected response</h3>
+            <button id="copyCorrected" type="button" class="btn btn-small">Copy</button>
+          </div>
+          <p class="muted">
+            A best-effort fix: obvious coercions only. Enum, range, and semantic
+            errors still need a human — treat this as a starting point, not a
+            guarantee.
+          </p>
+          <pre id="corrected" class="code" tabindex="0" aria-label="Corrected response JSON"></pre>
+          <ul id="changes" class="changes"></ul>
+        </div>
+      </section>
+
+      <section class="card cheatsheet-section">
+        <details>
+          <summary><h3>Provider schema cheatsheet</h3></summary>
+          <div id="cheatsheet" class="cheat-grid"></div>
+        </details>
+      </section>
+
+      <section class="card how">
+        <h3>How it works</h3>
+        <ul>
+          <li>Everything runs in your browser. No servers, no network calls, nothing is uploaded.</li>
+          <li>The tool definition is normalized to a common shape (Claude <code>input_schema</code>, OpenAI <code>function.parameters</code>, or Gemini <code>parameters</code>).</li>
+          <li>The tool call is extracted from a full response body or a bare fragment. OpenAI's stringified <code>arguments</code> is <code>JSON.parse</code>'d for you.</li>
+          <li>A hand-rolled JSON&nbsp;Schema draft-07 subset validator checks the arguments and reports each field.</li>
+          <li><strong>Limitations:</strong> <code>$ref</code>, <code>if/then/else</code>, <code>patternProperties</code>, and <code>dependencies</code> are not resolved — they are flagged as skipped, so a PASS means "valid apart from those".</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="wrap site-footer">
+      <span>MIT · Built in the open · Part of the <a href="https://github.com/Dukotah" rel="noopener">Dukotah</a> toolkit</span>
+    </footer>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>

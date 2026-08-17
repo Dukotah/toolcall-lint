@@ -1,0 +1,27 @@
+{
+  "name": "toolcall-lint",
+  "version": "1.0.0",
+  "description": "Validate an LLM's tool-call response against your tool schema — Claude, OpenAI & Gemini. Shows which fields are wrong or missing and what a corrected response looks like.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "llm",
+    "tool-call",
+    "function-calling",
+    "json-schema",
+    "validator",
+    "claude",
+    "openai",
+    "gemini",
+    "anthropic"
+  ],
+  "author": "Dukotah",
+  "license": "MIT",
+  "homepage": "https://dukotah.github.io/toolcall-lint/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Dukotah/toolcall-lint.git"
+  }
+}
